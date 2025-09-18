@@ -1,0 +1,184 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Generate Token</title>
+  
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* Global Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Card Container */
+.card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+  max-width: 500px;
+  width: 100%;
+  text-align: center;
+}
+
+/* Headings */
+.main-heading {
+  font-size: 1.8rem;
+  color: #0077cc;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.sub-text {
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+h3 {
+  font-size: 1.2rem;
+  margin: 20px 0 10px;
+  color: #333;
+}
+
+/* Inputs */
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease;
+}
+
+input:focus {
+  border-color: #0077cc;
+  outline: none;
+}
+
+/* Buttons */
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background: #0077cc;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 119, 204, 0.2);
+  transition: background 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: #005fa3;
+}
+
+/* Back Button */
+.role-btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 2px solid #0077cc;
+  border-radius: 8px;
+  color: #0077cc;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.role-btn:hover {
+  background: #0077cc;
+  color: #fff;
+}
+
+/* Token Output */
+#output {
+  margin-top: 20px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #0f766e;
+}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2 class="main-heading">
+      <i class="fa-solid fa-ticket"></i> Generate Your Tokens
+    </h2>
+    <p class="sub-text">Generate your token smoothly and avoid waiting in long queues. Stay relaxed, we’ve got you covered!</p>
+
+    <h3>Patient Details</h3>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="number" id="age" placeholder="Age">
+    <input type="text" id="mobile" placeholder="Mobile Number (10 digits)">
+    <button class="btn-primary" onclick="generateToken()">Generate Token</button>
+
+    <div id="output"></div>
+
+    <a href="patient.html" class="role-btn">⬅ Back</a>
+  </div>
+
+<script>
+function generateToken() {
+  const name = document.getElementById("name").value.trim();
+  const age = document.getElementById("age").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const output = document.getElementById("output");
+
+  if (!name || !age || !mobile) {
+    output.style.color = "red";
+    output.textContent = "⚠ Please fill in all fields.";
+    return;
+  }
+
+  if (mobile.length !== 10 || isNaN(mobile)) {
+    output.style.color = "red";
+    output.textContent = "⚠ Enter a valid 10-digit mobile number.";
+    return;
+  }
+
+  // Get last token from localStorage
+  let lastToken = localStorage.getItem("lastToken") || 0;
+  lastToken = parseInt(lastToken) + 1;
+
+  // Save new token number back
+  localStorage.setItem("lastToken", lastToken);
+
+  // Store patient data
+  let patients = JSON.parse(localStorage.getItem("patients")) || [];
+  patients.push({ name, age, mobile, tokenNumber: lastToken });
+  localStorage.setItem("patients", JSON.stringify(patients));
+
+  output.style.color = "#1e3c72";
+  output.textContent = `✅ Token Generated: ${lastToken}`;
+
+  // Clear inputs
+  document.getElementById("name").value = "";
+  document.getElementById("age").value = "";
+  document.getElementById("mobile").value = "";
+}
+</script>
+
+</body>
+</html>

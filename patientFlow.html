@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Flow</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .main-heading {
+      font-size: 1.8rem;
+      color: #0284c7;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-text {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #0284c7;
+      outline: none;
+    }
+
+    .btn-check {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(2,132,199,0.2);
+      transition: background 0.3s ease;
+    }
+
+    .btn-check:hover {
+      background: #0369a1;
+    }
+
+    .role-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 14px;
+      background: transparent;
+      border: 2px solid #0284c7;
+      border-radius: 8px;
+      color: #0284c7;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .role-btn:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    #output {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f9fafb;
+      text-align: left;
+      font-size: 0.95rem;
+      color: #333;
+      display: none;
+    }
+
+    .status {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .completed {
+      color: green;
+    }
+
+    .waiting {
+      color: orange;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 class="main-heading">
+      <i class="fa-solid fa-notes-medical"></i> Patient Flow
+    </h2>
+    <p class="sub-text">Check the current status of your token.</p>
+
+    <input type="text" id="tokenNumber" placeholder="Enter Token Number (e.g. 5 or P2)">
+    <button class="btn-check" onclick="checkFlow()">Check Flow</button>
+
+    <div id="output"></div>
+
+    <a href="patient.html" class="role-btn">⬅ Back</a>
+  </div>
+
+  <script>
+    function checkFlow() {
+      const tokenNumber = document.getElementById("tokenNumber").value.trim();
+      const output = document.getElementById("output");
+
+      if (!tokenNumber) {
+        output.style.display = "block";
+        output.innerHTML = "<span style='color:red'>⚠ Please enter a token number.</span>";
+        return;
+      }
+
+      // Load patients from localStorage
+      const normalPatients = JSON.parse(localStorage.getItem("patients")) || [];
+      const priorityPatients = JSON.parse(localStorage.getItem("priorityPatients")) || [];
+
+      let patient = null;
+
+      if (tokenNumber.startsWith("P")) {
+        patient = priorityPatients.find(p => p.tokenNumber === tokenNumber);
+      } else {
+        patient = normalPatients.find(p => String(p.tokenNumber) === tokenNumber);
+      }
+
+      if (!patient) {
+        output.style.display = "block";
+        output.innerHTML = "<span style='color:red'>⚠ Token not found.</span>";
+        return;
+      }
+
+      // Default: new patients are "Waiting"
+      const status = patient.status || "Waiting";
+      const createdAt = patient.createdAt ? new Date(patient.createdAt) : new Date();
+      const completedAt = patient.completedAt ? new Date(patient.completedAt) : null;
+
+      output.style.display = "block";
+      output.innerHTML = `
+        <p><strong>Token #:</strong> ${patient.tokenNumber}</p>
+        <p><strong>Name:</strong> ${patient.name}</p>
+        <p class="status ${status === "Completed" ? "completed" : "waiting"}">
+          <strong>Status:</strong> ${status}
+        </p>
+        <p><strong>Created:</strong> ${createdAt.toLocaleString()}</p>
+        <p><strong>Completed:</strong> ${completedAt ? completedAt.toLocaleString() : "Pending"}</p>
+      `;
+    }
+  </script>
+</body>
+</html>

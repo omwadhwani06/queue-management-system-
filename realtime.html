@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Now Serving</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      max-width: 550px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      color: #0284c7;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #nowServing {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #16a34a;
+      margin: 15px 0;
+    }
+
+    #waitTime {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      color: #f97316;
+      font-weight: 600;
+    }
+
+    .list {
+      margin-top: 20px;
+      text-align: left;
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .token {
+      padding: 6px 0;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2><i class="fa-solid fa-display"></i> Now Serving</h2>
+    <div id="nowServing">Loading...</div>
+    <div id="waitTime">Calculating wait time...</div>
+
+    <h3 style="margin-top:20px;color:#0284c7;">Upcoming Tokens</h3>
+    <div class="list" id="upcomingList"></div>
+  </div>
+
+  <script>
+    const AVG_TIME_PER_PATIENT = 15; // minutes
+
+    function updateNowServing() {
+      const normalPatients = JSON.parse(localStorage.getItem("patients")) || [];
+      const priorityPatients = JSON.parse(localStorage.getItem("priorityPatients")) || [];
+
+      // Merge: priority first, then normal
+      const allPatients = [...priorityPatients, ...normalPatients];
+
+      // Sort by createdAt
+      allPatients.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+      // Find first not completed
+      const nowServing = allPatients.find(p => p.status !== "Completed");
+      const upcoming = allPatients.filter(p => p.status !== "Completed");
+
+      const nowServingDiv = document.getElementById("nowServing");
+      const waitTimeDiv = document.getElementById("waitTime");
+      const upcomingList = document.getElementById("upcomingList");
+
+      if (!nowServing) {
+        nowServingDiv.textContent = "✅ All patients served!";
+        waitTimeDiv.textContent = "";
+        upcomingList.innerHTML = "";
+        return;
+      }
+
+      nowServingDiv.textContent = `Token ${nowServing.tokenNumber} - ${nowServing.name}`;
+      waitTimeDiv.textContent = `Estimated wait time: ${upcoming.length * AVG_TIME_PER_PATIENT} minutes`;
+
+      // Render upcoming list
+      upcomingList.innerHTML = upcoming.map((p, index) => `
+        <div class="token">
+          <strong>${p.tokenNumber}</strong> - ${p.name}
+          ${index === 0 ? "(Now Serving)" : ` (~${index * AVG_TIME_PER_PATIENT} min wait)`}
+        </div>
+      `).join("");
+    }
+
+    // Update every 10 seconds
+    setInterval(updateNowServing, 10000);
+    updateNowServing();
+  </script>
+</body>
+</html>

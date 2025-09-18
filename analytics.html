@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Analytics & Reports</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      max-width: 650px;
+      width: 100%;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      color: #c2410c;
+      margin-bottom: 15px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .box {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .box h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .box p {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #0f766e;
+    }
+
+    canvas {
+      margin-top: 25px;
+      width: 100% !important;
+      height: 300px !important;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 14px;
+      border: 2px solid #c2410c;
+      border-radius: 8px;
+      color: #c2410c;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+      background: #c2410c;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2><i class="fa-solid fa-chart-line"></i> Analytics & Reports</h2>
+
+    <div class="stats">
+      <div class="box">
+        <h3>Total Patients</h3>
+        <p id="totalPatients">0</p>
+      </div>
+      <div class="box">
+        <h3>Completed</h3>
+        <p id="completedPatients">0</p>
+      </div>
+      <div class="box">
+        <h3>Pending</h3>
+        <p id="pendingPatients">0</p>
+      </div>
+      <div class="box">
+        <h3>Avg Wait Time</h3>
+        <p id="avgWait">0 mins</p>
+      </div>
+    </div>
+
+    <canvas id="peakChart"></canvas>
+
+    <a href="patient.html" class="back-btn">⬅ Back</a>
+  </div>
+
+  <!-- Chart.js for graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    function generateReports() {
+      const normalPatients = JSON.parse(localStorage.getItem("patients")) || [];
+      const priorityPatients = JSON.parse(localStorage.getItem("priorityPatients")) || [];
+      const allPatients = [...priorityPatients, ...normalPatients];
+
+      // Stats
+      const total = allPatients.length;
+      const completed = allPatients.filter(p => p.status === "Completed").length;
+      const pending = total - completed;
+
+      // Avg wait time = difference between createdAt & completedAt
+      let totalWait = 0;
+      let countWait = 0;
+      allPatients.forEach(p => {
+        if (p.status === "Completed" && p.completedAt) {
+          const created = new Date(p.createdAt);
+          const completedAt = new Date(p.completedAt);
+          const diffMins = Math.round((completedAt - created) / 60000);
+          totalWait += diffMins;
+          countWait++;
+        }
+      });
+      const avgWait = countWait ? Math.round(totalWait / countWait) : 0;
+
+      document.getElementById("totalPatients").textContent = total;
+      document.getElementById("completedPatients").textContent = completed;
+      document.getElementById("pendingPatients").textContent = pending;
+      document.getElementById("avgWait").textContent = avgWait + " mins";
+
+      // Peak Hours chart
+      const hoursMap = {};
+      allPatients.forEach(p => {
+        const hour = new Date(p.createdAt).getHours();
+        hoursMap[hour] = (hoursMap[hour] || 0) + 1;
+      });
+
+      const labels = Array.from({length:24}, (_,i)=> i+":00");
+      const values = labels.map((_,i)=> hoursMap[i] || 0);
+
+      const ctx = document.getElementById("peakChart").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Patients per Hour",
+            data: values,
+            backgroundColor: "#0284c7"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: "Peak Hours Analysis" }
+          },
+          scales: {
+            x: { title: { display: true, text: "Hour of Day" } },
+            y: { title: { display: true, text: "Patients" }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    generateReports();
+  </script>
+</body>
+</html>

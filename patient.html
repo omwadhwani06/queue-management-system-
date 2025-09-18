@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queue Management System</title>
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #1e1958;
+    }
+
+    /* Landing Page */
+    #landing-page {
+      height: 100vh;
+      width: 100%;
+      background: url("/bg.jpg") no-repeat center center/cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: rgb(181, 117, 218);
+      position: relative;
+    }
+
+    #landing-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    #landing-content {
+      position: relative;
+      z-index: 1;
+      padding: 40px;
+      max-width: 800px;
+    }
+
+    #landing-content h1 {
+      font-size: 3rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    #landing-content p {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    #landing-content a {
+      display: inline-block;
+      padding: 14px 28px;
+      font-size: 1rem;
+      background: #2563eb;
+      border-radius: 8px;
+      text-decoration: none;
+      color: white;
+      transition: background 0.3s;
+    }
+
+    #landing-content a:hover {
+      background: #1e3a8a;
+    }
+
+    /* Patient Page */
+    .patient-container {
+      width: 90%;
+      max-width: 1000px;
+      margin: auto;
+      background: white;
+      padding: 40px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      margin-top: 40px;
+    }
+
+    .patient-container h2 {
+      color: #1e3a8a;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    .patient-container p {
+      color: #475569;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .feature-card {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      background: #a290ca;
+    }
+
+    .feature-card i {
+      font-size: 1.8rem;
+      color: #7913a8;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 6px;
+      font-size: 1.1rem;
+      color: #147e99;
+    }
+
+    .card {
+      background: #2b537a;
+      padding: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Landing Page -->
+  <section id="landing-page">
+    <div id="landing-overlay"></div>
+    <div id="landing-content">
+      <h1>Queue Management System</h1>
+      <p>Avoid waiting in long queues. Generate tokens smoothly, track real-time updates, and enjoy a hassle-free hospital experience.</p>
+      
+    </div>
+  </section>
+
+  <!-- Patient Page -->
+  <section id="patient-page">
+    <div class="patient-container">
+      <h2>Patient services</h2>
+      <p>Welcome! Please select a service below:</p>
+
+      <div class="features">
+        <div class="feature-card">
+          <i class="fas fa-ticket-alt"></i>
+          <a href="generateToken.html"><h3>Generate Token</h3></a>
+          <p>Get a walk-in token for registration.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-info-circle"></i>
+          <a href="tokenStatus.html"><h3>Token Status</h3></a>
+          <p>Check your current token progress.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-exclamation-triangle"></i>
+          <a href="priorityToken.html"><h3>Priority Token</h3></a>
+          <p>Emergency / Senior Citizen / Pregnancy.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-route"></i>
+         <a href="patientFlow.html"> <h3>Patient Flow</h3> </a> 
+          <p>Track journey: Registration → Consultation → Billing → Pharmacy.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-clock"></i>
+          <a href="realtime.html"><h3>Real-Time Updates</h3></a>
+          <p>See Now Serving screens & estimated wait times.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-chart-line"></i>
+          <a href="analytics.html"><h3>Analytics & Reports</h3></a>
+          <p>View wait times, peak hours & performance stats.</p>
+        </div>
+      </div>
+
+      <!-- Dynamic Form Area -->
+      <div id="patient-form" class="card" style="margin-top:20px; display:none;"></div>
+
+      <!-- Output Area -->
+      <div id="patient-output" class="card" style="margin-top:20px; display:none;">
+        <h3 id="patient-output-title"></h3>
+        <p id="patient-output-body"></p>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

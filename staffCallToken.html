@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff – Call Next Token</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg,#f0fdfa,#ccfbf1);
+      display:flex;justify-content:center;align-items:center;
+      min-height:100vh;padding:20px;font-family:'Inter',sans-serif;
+    }
+    .card {
+      background:#fff;padding:25px;border-radius:14px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.1);
+      max-width:700px;width:100%;
+    }
+    h2 {
+      text-align:center;font-size:1.6rem;color:#0f766e;
+      display:flex;justify-content:center;align-items:center;gap:10px;
+      margin-bottom:20px;
+    }
+    .btn {
+      padding:12px 16px;border:none;border-radius:10px;
+      font-size:1rem;cursor:pointer;transition:.3s;
+    }
+    .btn-call {
+      background:#0d9488;color:#fff;box-shadow:0 4px 10px rgba(13,148,136,.2);
+      width:100%;
+    }
+    .btn-call:hover {background:#0f766e;}
+    .queue {
+      margin-top:25px;
+    }
+    .token {
+      background:#f9fafb;padding:12px;border-radius:10px;
+      margin-bottom:10px;display:flex;justify-content:space-between;
+      align-items:center;box-shadow:0 2px 5px rgba(0,0,0,0.05);
+    }
+    .token span {font-weight:600;}
+    .served {color:green;font-weight:bold;}
+    .pending {color:orange;font-weight:bold;}
+    .back-btn {
+      display:inline-block;margin-top:20px;padding:10px 14px;
+      border:2px solid #0d9488;border-radius:8px;color:#0d9488;
+      text-decoration:none;transition:.3s;
+    }
+    .back-btn:hover {background:#0d9488;color:#fff;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2><i class="fa-solid fa-bell"></i> Staff – Call Next Token</h2>
+
+    <button class="btn btn-call" onclick="callNext()">📢 Call Next Patient</button>
+
+    <div class="queue" id="queueList"></div>
+
+    <a href="staff.html" class="back-btn">⬅ Back</a>
+  </div>
+
+<script>
+  function loadQueue() {
+    const normalPatients = JSON.parse(localStorage.getItem("patients")) || [];
+    const priorityPatients = JSON.parse(localStorage.getItem("priorityPatients")) || [];
+    const all = [...priorityPatients, ...normalPatients];
+
+    // Sort: Priority first, then by tokenNumber
+    all.sort((a,b)=>{
+      if(a.type === "priority" && b.type !== "priority") return -1;
+      if(b.type === "priority" && a.type !== "priority") return 1;
+      return a.tokenNumber - b.tokenNumber;
+    });
+
+    const queueList = document.getElementById("queueList");
+    queueList.innerHTML = "";
+
+    if(all.length === 0) {
+      queueList.innerHTML = "<p style='color:#666'>No tokens generated yet.</p>";
+      return;
+    }
+
+    all.forEach(p=>{
+      const div = document.createElement("div");
+      div.className = "token";
+      div.innerHTML = `
+        <div>
+          <span>#${p.tokenNumber}</span> – ${p.name} (${p.mobile})
+        </div>
+        <div class="${p.status === 'Completed' ? 'served':'pending'}">
+          ${p.status || "Generated"}
+        </div>
+      `;
+      queueList.appendChild(div);
+    });
+  }
+
+  function callNext() {
+    const normalPatients = JSON.parse(localStorage.getItem("patients")) || [];
+    const priorityPatients = JSON.parse(localStorage.getItem("priorityPatients")) || [];
+
+    // Merge + sort
+    let all = [...priorityPatients, ...normalPatients];
+    all.sort((a,b)=>{
+      if(a.type === "priority" && b.type !== "priority") return -1;
+      if(b.type === "priority" && a.type !== "priority") return 1;
+      return a.tokenNumber - b.tokenNumber;
+    });
+
+    // Find first not served
+    const next = all.find(p=>p.status !== "Completed");
+    if(!next) {
+      alert("✅ All patients served!");
+      return;
+    }
+
+    // Mark as served
+    next.status = "Completed";
+    next.completedAt = new Date().toISOString();
+
+    // Update in storage
+    if(next.type === "priority") {
+      const updated = priorityPatients.map(p=> p.tokenNumber===next.tokenNumber ? next : p);
+      localStorage.setItem("priorityPatients", JSON.stringify(updated));
+    } else {
+      const updated = normalPatients.map(p=> p.tokenNumber===next.tokenNumber ? next : p);
+      localStorage.setItem("patients", JSON.stringify(updated));
+    }
+
+    alert(`📢 Now Serving: Token #${next.tokenNumber} – ${next.name}`);
+    loadQueue();
+  }
+
+  loadQueue();
+</script>
+</body>
+</html>

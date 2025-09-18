@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff – Queue Overview</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg,#eef2ff,#c7d2fe);
+      display:flex;justify-content:center;align-items:center;
+      min-height:100vh;padding:20px;font-family:'Inter',sans-serif;
+    }
+    .card {
+      background:#fff;padding:25px;border-radius:14px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.1);
+      max-width:850px;width:100%;
+    }
+    h2 {
+      text-align:center;font-size:1.6rem;color:#3730a3;
+      display:flex;justify-content:center;align-items:center;gap:10px;
+      margin-bottom:20px;
+    }
+    table {
+      width:100%;border-collapse:collapse;margin-top:15px;
+    }
+    th,td {
+      padding:12px;border-bottom:1px solid #ddd;text-align:center;
+    }
+    th {
+      background:#f1f5f9;color:#111827;font-weight:600;
+    }
+    .status {
+      font-weight:600;
+      padding:5px 8px;border-radius:6px;
+    }
+    .generated {color:#92400e;background:#fef3c7;}
+    .completed {color:#065f46;background:#d1fae5;}
+    .btn {
+      padding:6px 12px;font-size:0.9rem;border:none;border-radius:8px;
+      cursor:pointer;transition:.3s;
+    }
+    .btn-serve {background:#2563eb;color:#fff;}
+    .btn-serve:hover {background:#1d4ed8;}
+    .btn-remove {background:#dc2626;color:#fff;}
+    .btn-remove:hover {background:#b91c1c;}
+    .back-btn {
+      display:inline-block;margin-top:20px;padding:10px 14px;
+      border:2px solid #3730a3;border-radius:8px;color:#3730a3;
+      text-decoration:none;transition:.3s;
+    }
+    .back-btn:hover {background:#3730a3;color:#fff;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2><i class="fa-solid fa-people-group"></i> Queue Overview</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Token #</th>
+          <th>Type</th>
+          <th>Name</th>
+          <th>Mobile</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="queueTable"></tbody>
+    </table>
+
+    <a href="index.html" class="back-btn">⬅ Back</a>
+  </div>
+
+<script>
+  function loadQueueOverview() {
+    const normalPatients = JSON.parse(localStorage.getItem("patients")) || [];
+    const priorityPatients = JSON.parse(localStorage.getItem("priorityPatients")) || [];
+    const all = [...priorityPatients, ...normalPatients];
+
+    // Sort: Priority first, then by tokenNumber
+    all.sort((a,b)=>{
+      if(a.type === "priority" && b.type !== "priority") return -1;
+      if(b.type === "priority" && a.type !== "priority") return 1;
+      return a.tokenNumber - b.tokenNumber;
+    });
+
+    const table = document.getElementById("queueTable");
+    table.innerHTML = "";
+
+    if(all.length === 0) {
+      table.innerHTML = `<tr><td colspan="6" style="color:#666;padding:15px;">No patients in queue.</td></tr>`;
+      return;
+    }
+
+    all.forEach(p=>{
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${p.tokenNumber}</td>
+        <td>${p.type === "priority" ? "⭐ Priority" : "Normal"}</td>
+        <td>${p.name}</td>
+        <td>${p.mobile}</td>
+        <td><span class="status ${p.status === 'Completed' ? 'completed':'generated'}">
+          ${p.status || "Generated"}
+        </span></td>
+        <td>
+          ${p.status !== "Completed" ? 
+            `<button class="btn btn-serve" onclick="markServed(${p.tokenNumber}, '${p.type}')">Serve</button>` : ""}
+          <button class="btn btn-remove" onclick="removePatient(${p.tokenNumber}, '${p.type}')">Remove</button>
+        </td>
+      `;
+      table.appendChild(row);
+    });
+  }
+
+  function markServed(tokenNumber, type) {
+    const key = type === "priority" ? "priorityPatients" : "patients";
+    let patients = JSON.parse(localStorage.getItem(key)) || [];
+    patients = patients.map(p=>{
+      if(p.tokenNumber === tokenNumber) {
+        p.status = "Completed";
+        p.completedAt = new Date().toISOString();
+      }
+      return p;
+    });
+    localStorage.setItem(key, JSON.stringify(patients));
+    loadQueueOverview();
+  }
+
+  function removePatient(tokenNumber, type) {
+    const key = type === "priority" ? "priorityPatients" : "patients";
+    let patients = JSON.parse(localStorage.getItem(key)) || [];
+    patients = patients.filter(p=> p.tokenNumber !== tokenNumber);
+    localStorage.setItem(key, JSON.stringify(patients));
+    loadQueueOverview();
+  }
+
+  loadQueueOverview();
+</script>
+</body>
+</html>
